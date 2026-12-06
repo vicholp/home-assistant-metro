@@ -4,3 +4,16 @@ __pycache__/
 .pytest_cache/
 dev/config/*
 !dev/config/configuration.yaml
+# secrets and private material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.tfvars
+*.sqlite
+*.sqlite3
+.claude/
+.idea/
+.vscode/

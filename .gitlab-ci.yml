@@ -18,7 +18,7 @@ include:
     ref: main
     file: github/pull.yml
     inputs:
-      github_repo_name: metro-santiago
+      github_repo_name: home-assistant-metro
 
 # The shared template does not scan. This job scans the full history and the mirror waits for it.
 leak-scan:

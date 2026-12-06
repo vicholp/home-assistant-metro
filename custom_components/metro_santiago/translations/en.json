@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Santiago Metro",
+        "description": "Line and station status for the Santiago Metro."
+      }
+    },
+    "abort": {
+      "already_configured": "Santiago Metro is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": { "scan_interval": "Update interval (seconds)" }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "line_status": {
+        "state": { "operational": "Operational", "issues": "Issues" }
+      },
+      "affected_stations": { "name": "Affected stations" }
+    }
+  }
+}

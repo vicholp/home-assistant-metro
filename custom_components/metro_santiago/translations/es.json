@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Metro de Santiago",
+        "description": "Estado de las líneas y estaciones del Metro de Santiago."
+      }
+    },
+    "abort": {
+      "already_configured": "Metro de Santiago ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": { "scan_interval": "Intervalo de actualización (segundos)" }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "line_status": {
+        "state": { "operational": "Operativa", "issues": "Con problemas" }
+      },
+      "affected_stations": { "name": "Estaciones afectadas" }
+    }
+  }
+}

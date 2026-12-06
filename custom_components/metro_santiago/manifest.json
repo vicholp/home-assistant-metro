@@ -3,10 +3,10 @@
   "name": "Metro de Santiago",
   "codeowners": [],
   "config_flow": true,
-  "documentation": "https://gitlab.com/vicho-dev/slop/home-assistant/metro-santiago",
+  "documentation": "https://github.com/vicholp/home-assistant-metro",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://gitlab.com/vicho-dev/slop/home-assistant/metro-santiago/-/issues",
+  "issue_tracker": "https://github.com/vicholp/home-assistant-metro/issues",
   "requirements": [],
   "version": "0.1.0"
 }

@@ -22,8 +22,15 @@ Integración custom de HA (`metro_santiago`) con el estado de líneas y estacion
 
 - `custom_components/metro_santiago/network.py`: parser puro (sin imports de HA). Es lo que cubren los tests.
 - `coordinator.py`: `DataUpdateCoordinator`. Cualquier fallo → `UpdateFailed` → entidades `unavailable`.
-- `sensor.py`: un enum sensor por línea (`operational`/`issues`, L1–L6 y L4A) + sensor de estaciones afectadas.
+- `sensor.py`: un enum sensor por línea (`operational`/`issues`, L1–L6 y L4A) + sensor de estaciones afectadas + **un sensor por estación (143, deshabilitados por defecto)**. El usuario habilita solo los que le interesan en *Entidades*; HA recarga la integración al habilitar uno. Estaciones nuevas que aparezcan después reciben entidad automáticamente (también deshabilitada).
 - `config_flow.py`: una sola instancia + options flow (`scan_interval`, 60–3600 s, default 120).
+
+## Estaciones
+
+- El JSON trae por estación: `nombre` (las de combinación llevan sufijo de línea, ej. "San Pablo L1"), `codigo` (único), `estado`, `descripcion`, `descripcion_app`, `combinacion`, `mensaje`.
+- `unique_id` = `<entry>_station_<línea>_<código>`. Mismo criterio que las líneas: solo `"1"` es `operational`.
+- Verificado en HA real: 143 entidades creadas deshabilitadas, al habilitar `sensor.metro_de_santiago_toesca` queda `operational` con atributos (`line`, `code`, `status_code`, `description`, `message`, `transfers`).
+- Referencia pública: `tobalowar/metro-santiago-ha` (GitHub) hace lo mismo con la misma fuente, pero crea todas las entidades habilitadas, usa el código como estado entero y consulta cada 60 s. Su README muestra una estación con `estado: 2` y `descripcion_app: "Cierre temporal"`: indicio (de una muestra de un tercero, **no verificado por mí**) de que `2` = cierre temporal. No se usa para decidir nada todavía.
 
 ## Decisiones (no revertir sin motivo)
 
@@ -34,7 +41,7 @@ Integración custom de HA (`metro_santiago`) con el estado de líneas y estacion
 ## Pendiente / sin verificar
 
 - Qué devuelve el JSON fuera del horario de servicio (cierre nocturno).
-- Significado de códigos de estado distintos de `"1"`.
+- Significado de códigos de estado distintos de `"1"` (posible `2` = cierre temporal según el repo de referencia; sin confirmar).
 
 ## Probar
 

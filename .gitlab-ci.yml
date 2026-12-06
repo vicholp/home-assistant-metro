@@ -53,6 +53,8 @@ leak-scan:
       gitleaks git --redact --no-banner --log-level warn -c /tmp/gitleaks.toml --exit-code 1 . \
         || { echo "leak-scan: BLOCKED - findings in the history. Nothing will be mirrored."; exit 1; }
 
-# Extend the shared job: it must not run unless the scan passed.
+# Extend the shared job. GitLab does not create pipelines made only of .pre/.post jobs,
+# so the mirror runs in a regular stage, and only after the scan passed.
 mirror-to-github:
+  stage: deploy
   needs: [leak-scan]

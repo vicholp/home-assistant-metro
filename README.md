@@ -1,47 +1,58 @@
 # Metro de Santiago (Home Assistant)
 
-Integración personalizada de Home Assistant con el estado de las líneas y estaciones del Metro de Santiago.
+> ## ⚠️ NO LO USES
+> **Este proyecto está 100% generado y mantenido por IA (Claude), sin revisión humana línea a línea.**
+> No está pensado para que lo use nadie. No lo instales, no lo recomiendes, no dependas de él.
+> No hay soporte, ni garantías, ni estabilidad: puede romperse, cambiar o desaparecer sin aviso.
+> No se atienden issues ni PRs.
+> Es público solo porque es un espejo de un repo personal de experimentación.
+>
+> **Este README está escrito para el agente (Claude), no para humanos.**
+> Es el contexto para retomar el trabajo: qué hay, qué se decidió y por qué, qué falta, qué no tocar.
 
-## Fuente de datos
+## Qué es
 
-`https://www.metro.cl/api/estadoRedDetalle.php`: el JSON que usa el sitio de Metro. **No es una API oficial documentada**: no tiene contrato y puede cambiar sin aviso.
+Integración custom de HA (`metro_santiago`) con el estado de líneas y estaciones del Metro de Santiago. Sin credenciales, un solo config entry.
 
-## Entidades
+## Fuente
 
-- `sensor.metro_de_santiago_linea_*` (L1–L6 y L4A): `operational` o `issues`.
-  Atributos: `message`, `status_code`, `stations_total`, `affected_stations`.
-- `sensor.metro_de_santiago_estaciones_afectadas`: cantidad de estaciones con problemas y `lines_with_issues`.
+`https://www.metro.cl/api/estadoRedDetalle.php`: JSON que usa el sitio de Metro. **No oficial, sin contrato**, puede cambiar. `estado == "1"` = operativo; cualquier otro código cuenta como `issues`.
 
-## Comportamiento
+## Estructura
 
-- Una línea es `operational` solo si Metro marca la línea y todas sus estaciones con estado `"1"`. Cualquier otro código cuenta como `issues`.
-- Si la fuente no responde o el formato cambia, las entidades quedan `unavailable`. Nunca se asume "operativa" sin evidencia.
-- Intervalo por defecto: 120 s (mínimo 60 s, configurable en *Configurar*). Se envía un User-Agent identificable.
+- `custom_components/metro_santiago/network.py`: parser puro (sin imports de HA). Es lo que cubren los tests.
+- `coordinator.py`: `DataUpdateCoordinator`. Cualquier fallo → `UpdateFailed` → entidades `unavailable`.
+- `sensor.py`: un enum sensor por línea (`operational`/`issues`, L1–L6 y L4A) + sensor de estaciones afectadas.
+- `config_flow.py`: una sola instancia + options flow (`scan_interval`, 60–3600 s, default 120).
 
-## Pendiente
+## Decisiones (no revertir sin motivo)
 
-- Cierre por horario: aún no se verificó qué devuelve el JSON fuera del horario de servicio.
-- Códigos de estado distintos de `"1"` no están documentados.
+- Una línea es `operational` solo si la línea y todas sus estaciones tienen `estado == "1"`.
+- Nunca asumir "operativa" sin evidencia: error de red o formato inesperado = `unavailable`, no `operational`.
+- User-Agent identificable (`const.USER_AGENT`).
 
-## Instalación (HACS)
+## Pendiente / sin verificar
 
-*Repositorios personalizados* → URL de este repo → categoría **Integración**. Reinicia y añade **Metro de Santiago** en *Dispositivos y servicios*.
+- Qué devuelve el JSON fuera del horario de servicio (cierre nocturno).
+- Significado de códigos de estado distintos de `"1"`.
 
-## Desarrollo
+## Probar
 
 ```
-python3 -m unittest discover -s tests
+python3 -B -m unittest discover -s tests          # parser
+cd dev && docker compose up -d                    # HA en 127.0.0.1:8123, estado en dev/config/ (gitignored)
 ```
 
-Los tests cubren el parser (`network.py`), que no depende de Home Assistant.
+El HA de dev monta la integración en solo lectura. Para probar junto a `dmc`, montar ambos `custom_components/*` en el mismo `/config`. El estado de HA lo escribe root: para editarlo, usar un contenedor (`docker run -i -v ...`), no el usuario normal.
 
-## Entorno de pruebas (Docker)
+Verificado en HA real: setup, 8 sensores, y con la fuente caída quedan `unavailable` y se recuperan.
 
-```
-cd dev && docker compose up -d   # HA en http://localhost:8123 (solo localhost)
-```
+## Repo y mirror
 
-Monta `custom_components/metro_santiago` en solo lectura. El estado de HA queda en `dev/config/` (ignorado por git). Verificado: con la fuente caída las entidades quedan `unavailable`, y se recuperan al volver.
+- Fuente: GitLab `vicho-dev/slop/home-assistant/metro-santiago`. Espejo público: GitHub `vicholp/home-assistant-metro`.
+- CI (`.gitlab-ci.yml`): `leak-scan` (gitleaks sobre todo el historial, en `.pre`) → `mirror-to-github` (stage `deploy`, plantilla compartida `vicho-dev/gitlab-templates-legacy`). El mirror NO puede ir en `.pre`: GitLab no crea pipelines con solo jobs `.pre`/`.post`.
+- Hooks locales en `.githooks/` (activar con `safe-adopt`), reglas en `.gitleaks.toml`. Los términos privados viven en `~/.config/safe-repo/deny-terms.txt`; el CI remoto aún no los usa.
+- Commits con identidad `Claude <noreply@anthropic.com>`, nunca la del dueño. Mantener el trailer `Claude-Session`.
 
 ## Licencia
 

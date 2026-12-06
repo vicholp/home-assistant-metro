@@ -1,9 +1,9 @@
 spec:
   inputs:
     execute_mirror_to_github:
-      description: "Mirror this project to GitHub (off by default; enable only on the owner's order)"
+      description: "Mirror this project to GitHub (enabled by the owner's order on 2026-12-06)"
       type: boolean
-      default: false
+      default: true
 ---
 workflow:
   rules:

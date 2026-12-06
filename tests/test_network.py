@@ -14,7 +14,8 @@ _spec.loader.exec_module(network)
 
 def station(code, estado="1", **kw):
     return {"nombre": code, "codigo": code, "estado": estado, "combinacion": kw.get("comb", ""),
-            "descripcion": kw.get("desc", "Estación Operativa"), "mensaje": kw.get("msg", "")}
+            "descripcion": kw.get("desc", "Estación Operativa"),
+            "descripcion_app": kw.get("desc_app", "Habilitada"), "mensaje": kw.get("msg", "")}
 
 
 def payload(line_estado="1", stations=None):
@@ -33,6 +34,11 @@ class ParseNetworkTest(unittest.TestCase):
         lines = network.parse_network(payload(stations=[station("SP"), station("NP", "2", desc="Cerrada")]))
         self.assertEqual(lines["l1"].state, network.STATE_ISSUES)
         self.assertEqual([s.code for s in lines["l1"].affected_stations], ["NP"])
+
+    def test_station_description_app(self):
+        lines = network.parse_network(payload(stations=[station("NP", desc_app="Cierre temporal")]))
+        self.assertEqual(lines["l1"].stations[0].description_app, "Cierre temporal")
+        self.assertEqual(network.parse_network(payload())["l1"].stations[0].description_app, "Habilitada")
 
     def test_unknown_line_code_is_issues(self):
         self.assertEqual(network.parse_network(payload(line_estado="9"))["l1"].state, network.STATE_ISSUES)

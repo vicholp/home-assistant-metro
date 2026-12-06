@@ -31,6 +31,7 @@ class Station:
     name: str
     status_code: str
     description: str
+    description_app: str  # short app text, e.g. "Habilitada"
     message: str
     transfers: tuple[str, ...]
 
@@ -85,6 +86,7 @@ def parse_network(payload: Any) -> dict[str, Line]:
                     name=_text(s.get("nombre")),
                     status_code=_text(s.get("estado")),
                     description=_text(s.get("descripcion")),
+                    description_app=_text(s.get("descripcion_app")),
                     message=_text(s.get("mensaje")),
                     transfers=transfers,
                 )

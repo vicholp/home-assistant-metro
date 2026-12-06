@@ -29,7 +29,8 @@ Integración custom de HA (`metro_santiago`) con el estado de líneas y estacion
 
 - El JSON trae por estación: `nombre` (las de combinación llevan sufijo de línea, ej. "San Pablo L1"), `codigo` (único), `estado`, `descripcion`, `descripcion_app`, `combinacion`, `mensaje`.
 - `unique_id` = `<entry>_station_<línea>_<código>`. Mismo criterio que las líneas: solo `"1"` es `operational`.
-- Verificado en HA real: 143 entidades creadas deshabilitadas, al habilitar `sensor.metro_de_santiago_toesca` queda `operational` con atributos (`line`, `code`, `status_code`, `description`, `message`, `transfers`).
+- Verificado en HA real: 143 entidades creadas deshabilitadas, al habilitar `sensor.metro_de_santiago_toesca` queda `operational` con atributos (`line`, `code`, `status_code`, `description`, `description_app`, `message`, `transfers`).
+- Pendiente por decisión del dueño: un estado `closed` explícito para el código `2`; esperar a verlo en datos reales.
 - Referencia pública: `tobalowar/metro-santiago-ha` (GitHub) hace lo mismo con la misma fuente, pero crea todas las entidades habilitadas, usa el código como estado entero y consulta cada 60 s. Su README muestra una estación con `estado: 2` y `descripcion_app: "Cierre temporal"`: indicio (de una muestra de un tercero, **no verificado por mí**) de que `2` = cierre temporal. No se usa para decidir nada todavía.
 
 ## Decisiones (no revertir sin motivo)

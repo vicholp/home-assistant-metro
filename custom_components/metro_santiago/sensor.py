@@ -168,6 +168,7 @@ class MetroStationSensor(_MetroEntity, SensorEntity):
             "code": st.code,
             "status_code": st.status_code,
             "description": st.description,
+            "description_app": st.description_app,
             "message": st.message,
             "transfers": [t.upper() for t in st.transfers],
         }

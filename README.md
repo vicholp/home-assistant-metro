@@ -35,6 +35,14 @@ python3 -m unittest discover -s tests
 
 Los tests cubren el parser (`network.py`), que no depende de Home Assistant.
 
+## Entorno de pruebas (Docker)
+
+```
+cd dev && docker compose up -d   # HA en http://localhost:8123 (solo localhost)
+```
+
+Monta `custom_components/metro_santiago` en solo lectura. El estado de HA queda en `dev/config/` (ignorado por git). Verificado: con la fuente caída las entidades quedan `unavailable`, y se recuperan al volver.
+
 ## Licencia
 
 MIT

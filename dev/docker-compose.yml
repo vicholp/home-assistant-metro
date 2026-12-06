@@ -1,0 +1,12 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: ha-metro-dev
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      TZ: America/Santiago
+    volumes:
+      - ./config:/config
+      - ../custom_components/metro_santiago:/config/custom_components/metro_santiago:ro
+    restart: "no"
